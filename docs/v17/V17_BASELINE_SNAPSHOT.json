@@ -1,0 +1,716 @@
+{
+  "snapshot_version": "17.0.0-phase0-baseline",
+  "project": "DermaVision AI",
+  "baseline_version": "V16",
+  "target_version": "V17",
+  "v17_0_2_status": "FAILED",
+  "v17_0_3_status": "IMPLEMENTED_NOT_VALIDATED",
+  "captured_at": "2026-12-02",
+  "sandbox_shell_execution": {
+    "available": true,
+    "verified_via": "scripts/v17_verify_baseline.py"
+  },
+  "git": {
+    "branch": "main",
+    "head_commit": "6e306ae4f18944fa9824cd8de50081e1aabeb7b9",
+    "working_tree_clean": false,
+    "uncommitted_entries": [
+      " M .env.example",
+      " M PROJECT_STRUCTURE.md",
+      " M README.md",
+      " M backend/__init__.py",
+      " M backend/app/api/routes/admin.py",
+      " M backend/app/api/routes/auth.py",
+      " M backend/app/api/routes/dataset_explorer.py",
+      " M backend/app/api/routes/experiments.py",
+      " M backend/app/api/routes/health.py",
+      " M backend/app/api/routes/registry.py",
+      " M backend/app/api/routes/system.py",
+      " M backend/app/main.py",
+      " M backend/app/services/inference_service.py",
+      " M docs/dataset-and-splits.md",
+      " M docs/evaluation-protocol.md",
+      " M docs/experiment-results.md",
+      " M docs/model-card.md",
+      " M docs/training-guide.md",
+      " M docs/v16/STATE.md",
+      " M frontend/package.json",
+      " M frontend/src/App.tsx",
+      " M frontend/src/api/client.ts",
+      " M frontend/src/components/Layout.tsx",
+      " M frontend/src/screens/DashboardScreen.tsx",
+      " M frontend/src/screens/DatasetManagerScreen.tsx",
+      " M frontend/src/screens/EvaluationScreen.tsx",
+      " M frontend/src/screens/ExperimentsScreen.tsx",
+      " M frontend/src/screens/ExplainabilityScreen.tsx",
+      " M frontend/src/screens/ImageAnalysisScreen.tsx",
+      " M frontend/src/screens/LoginScreen.tsx",
+      " M frontend/src/screens/NotificationsScreen.tsx",
+      " M frontend/src/screens/ProfileScreen.tsx",
+      " M frontend/src/screens/RegistryScreen.tsx",
+      " M frontend/src/screens/ReportsScreen.tsx",
+      " M frontend/src/screens/SettingsScreen.tsx",
+      " M frontend/src/screens/SystemMonitoringScreen.tsx",
+      " M frontend/src/screens/TrainingScreen.tsx",
+      " M frontend/src/types.ts",
+      " M frontend/vite.config.ts",
+      " M scripts/init_checkpoint.py",
+      " M scripts/train_full.py",
+      " M src/dermavision/data/integrity.py",
+      " M src/dermavision/engine/checkpoint.py",
+      " M src/dermavision/engine/trainer.py",
+      " M src/dermavision/inference/predictor.py",
+      " M src/dermavision/models/efficientnet.py",
+      " M tests/test_config.py",
+      "?? STATE.md",
+      "?? archive/",
+      "?? backend/app/core/security.py",
+      "?? data/manifests/v17_clean_candidate/",
+      "?? docs/dataset-card.md",
+      "?? docs/v17/",
+      "?? frontend/src/screens/dermavision-premium.css",
+      "?? scripts/audit_dataset_governance.py",
+      "?? scripts/create_user.py",
+      "?? scripts/predict.py",
+      "?? scripts/prepare_v17_clean_dataset.py",
+      "?? scripts/v17_verify_baseline.py",
+      "?? src/dermavision/data/governance.py",
+      "?? tests/asgi_client.py",
+      "?? tests/test_v17_data_authenticity.py",
+      "?? tests/test_v17_dataset_governance.py",
+      "?? tests/test_v17_duplicate_quality.py",
+      "?? tests/test_v17_inference_and_gradcam_smoke.py",
+      "?? tests/test_v17_security_and_champion.py",
+      "?? tests/test_v17_verification_scripts.py"
+    ],
+    "error": null
+  },
+  "environment": {
+    "os_reported": "Windows 10",
+    "cpu_cores_reported": 12,
+    "python_version": "3.11.3",
+    "base_python_home": "C:\\ProgramData\\anaconda3",
+    "packages": {
+      "torch": "2.15.0+cpu",
+      "torch_cuda": null,
+      "torch_git_version": "d0f2af8b66b20da4baa50644c0cd3f887a2eae2e",
+      "torchvision": "0.29.2+cpu",
+      "fastapi": "0.162.0",
+      "pydantic": "2.14.1",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "uvicorn": "0.54.0",
+      "scikit_learn_installed": false,
+      "scipy_installed": false,
+      "timm_installed": false
+    },
+    "frontend": {
+      "react": "^18.3.1",
+      "react_dom": "^18.3.1",
+      "lucide_react": "^0.468.0",
+      "typescript": "^5.7.2",
+      "vite": "^6.0.5"
+    }
+  },
+  "canonical_classes": {
+    "canonical_order": [
+      "akiec",
+      "bcc",
+      "bkl",
+      "df",
+      "mel",
+      "nv",
+      "vasc"
+    ],
+    "class_to_idx": {
+      "akiec": 0,
+      "bcc": 1,
+      "bkl": 2,
+      "df": 3,
+      "mel": 4,
+      "nv": 5,
+      "vasc": 6
+    }
+  },
+  "champion_checkpoint": {
+    "relative_path": "artifacts/checkpoints/best_model.pt",
+    "architecture": "efficientnet_b0",
+    "variant": "baseline",
+    "training_regime": "full_finetune",
+    "total_parameters": 4016515,
+    "trainable_parameters": 4016515,
+    "best_epoch": 6,
+    "epochs_completed": 13,
+    "total_training_time_seconds": 23191.6054,
+    "temperature": 1.0,
+    "loss_inferred_from_train_full_default": "weighted_cross_entropy",
+    "optimizer_defaults_inferred": {
+      "name": "AdamW",
+      "backbone_lr": 0.0001,
+      "head_lr": 0.0005,
+      "weight_decay": 0.01,
+      "dropout": 0.2
+    },
+    "reported_size_mb": 46.42,
+    "sha256": "88273cdd323d4830ff1b478dd6f5f6b9c3292607921e050bd8caf8cd1eb15428",
+    "sha256_status": "VERIFIED",
+    "size_bytes": 48670565
+  },
+  "dataset": {
+    "dataset_version": "16.0.0-unified",
+    "summary_generated_at": "2026-11-19T07:34:54Z",
+    "total_active_images": 24895,
+    "quarantined_records_count": 633,
+    "canonical_manifests": {
+      "unified_train.csv": {
+        "rows": 17423,
+        "sha256": "445ba95e2c481c0571d89b5d69deb513aa519a201bcf931dc90ca3f8d65832dc"
+      },
+      "unified_val.csv": {
+        "rows": 3731,
+        "sha256": "c11499ffafc063ab602eeb07bc09b412325f5cd83c3808eb55c7fb73a5e645ff"
+      },
+      "unified_test.csv": {
+        "rows": 3741,
+        "sha256": "20d96e28769fc185fe87613aeff2b564b7adb69c95dd8679ce0ee9fb409d79b3"
+      },
+      "unified_split_manifest.csv": {
+        "rows": 24895,
+        "sha256": "3649e9836b81c422926be2615b5845f6a89481fde9d862ed1ec5023636ae802e"
+      }
+    },
+    "quarantine_manifest": {
+      "quarantined_records.csv": {
+        "rows": 633,
+        "sha256": "bd011cb048196963c133e103e532ae6d329801f3e9d6a0cfe1a4e54ac637f293"
+      }
+    },
+    "preserved_legacy_manifests": {
+      "split_manifest.csv": "16861b583f59ccc02c12299580851b287afb8882ac46f2b207ace8e6ca81ec2f",
+      "split_manifest.json": "7c1b355570ce535c345097e91c82927ecacefb70b505bd00c99ac13951ac2220",
+      "train.csv": "b29e39f18837504bae6ea51f84d67bbd2718d1bbccf9e66d2a3296c2cba3fb19",
+      "val.csv": "949096a4a07cde5e8df09de53c32eac399fa3a401383206fbdc95619430e6885",
+      "test.csv": "c2e1328fc3bd1fe172970b8b53563d4f5f4e6120f66a731e73077bd752ddd9d5"
+    },
+    "verified_class_distributions": {
+      "train": {
+        "akiec": 744,
+        "bcc": 2326,
+        "bkl": 1836,
+        "df": 167,
+        "mel": 3163,
+        "nv": 9010,
+        "vasc": 177
+      },
+      "val": {
+        "akiec": 159,
+        "bcc": 498,
+        "bkl": 393,
+        "df": 35,
+        "mel": 678,
+        "nv": 1931,
+        "vasc": 37
+      },
+      "test": {
+        "akiec": 161,
+        "bcc": 499,
+        "bkl": 395,
+        "df": 37,
+        "mel": 679,
+        "nv": 1931,
+        "vasc": 39
+      },
+      "total": {
+        "akiec": 1064,
+        "bcc": 3323,
+        "bkl": 2624,
+        "df": 239,
+        "mel": 4520,
+        "nv": 12872,
+        "vasc": 253
+      }
+    },
+    "duplicate_and_leakage_audit": {
+      "report_timestamp": "2026-11-03T15:38:23Z",
+      "total_images_scanned": 24895,
+      "missing_image_files": 0,
+      "exact_duplicate_groups_within_split": 47,
+      "exact_duplicate_groups_cross_split": 0,
+      "exact_duplicate_label_conflicts": 0,
+      "ahash_perceptual_matches_total": 1586442,
+      "ahash_perceptual_matches_cross_split": 467294,
+      "ahash_needs_human_review": 1204660,
+      "ahash_diagnosis": "False-positive explosion due to circular dermoscopic vignettes under 8x8 aHash",
+      "images_with_real_lesion_id": 22812,
+      "images_with_synthetic_lesion_id": 2083,
+      "leaked_real_lesions": 0
+    }
+  },
+  "v16_validation_metrics": {
+    "best_epoch_6": {
+      "val_macro_f1": 0.6275,
+      "val_overall_acc": 0.7604,
+      "val_balanced_acc": 0.6441,
+      "val_loss": 0.9357,
+      "train_acc": 0.8146,
+      "train_loss": 0.4208
+    },
+    "final_epoch_13": {
+      "train_acc": 0.9164,
+      "train_loss": 0.1734,
+      "val_loss": 1.5211,
+      "val_overall_acc": 0.7507,
+      "val_balanced_acc": 0.593,
+      "val_macro_f1": 0.6201
+    }
+  },
+  "v16_test_evaluation": {
+    "source_artifact": "artifacts/evaluation_results.json",
+    "test_samples": 3741,
+    "overall_accuracy": 0.7378,
+    "balanced_accuracy": 0.6479,
+    "macro_precision": 0.6339,
+    "macro_recall": 0.6479,
+    "macro_f1": 0.6271,
+    "per_class": {
+      "akiec": {
+        "precision": 0.3829,
+        "recall": 0.4161,
+        "f1": 0.3988,
+        "support": 161
+      },
+      "bcc": {
+        "precision": 0.8263,
+        "recall": 0.7435,
+        "f1": 0.7827,
+        "support": 499
+      },
+      "bkl": {
+        "precision": 0.5256,
+        "recall": 0.6228,
+        "f1": 0.5701,
+        "support": 395
+      },
+      "df": {
+        "precision": 0.575,
+        "recall": 0.6216,
+        "f1": 0.5974,
+        "support": 37
+      },
+      "mel": {
+        "precision": 0.6935,
+        "recall": 0.3299,
+        "f1": 0.4471,
+        "support": 679
+      },
+      "nv": {
+        "precision": 0.8042,
+        "recall": 0.9296,
+        "f1": 0.8624,
+        "support": 1931
+      },
+      "vasc": {
+        "precision": 0.6296,
+        "recall": 0.8718,
+        "f1": 0.7312,
+        "support": 39
+      }
+    },
+    "confusion_matrix": {
+      "classes": [
+        "akiec",
+        "bcc",
+        "bkl",
+        "df",
+        "mel",
+        "nv",
+        "vasc"
+      ],
+      "matrix": [
+        [
+          67,
+          29,
+          42,
+          4,
+          12,
+          7,
+          0
+        ],
+        [
+          59,
+          371,
+          21,
+          7,
+          8,
+          23,
+          10
+        ],
+        [
+          18,
+          17,
+          246,
+          2,
+          19,
+          93,
+          0
+        ],
+        [
+          2,
+          2,
+          1,
+          23,
+          0,
+          9,
+          0
+        ],
+        [
+          24,
+          13,
+          110,
+          3,
+          224,
+          300,
+          5
+        ],
+        [
+          5,
+          17,
+          48,
+          1,
+          60,
+          1795,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          34
+        ]
+      ]
+    },
+    "critical_error_slices": {
+      "bcc_to_bkl_count": 21,
+      "bcc_to_bkl_rate": 0.0421,
+      "mel_false_negatives": 455,
+      "mel_to_nv_count": 300,
+      "mel_to_bkl_count": 110
+    },
+    "uncomputed_metrics": [
+      "macro_roc_auc",
+      "pr_auc",
+      "ece",
+      "mce",
+      "brier_score",
+      "specificity",
+      "mcc",
+      "cohens_kappa"
+    ]
+  },
+  "audit_root_cause_summary": {
+    "total_findings": 25,
+    "by_severity": {
+      "P0": 5,
+      "P1": 10,
+      "P2": 7,
+      "P3": 3
+    }
+  },
+  "baseline_verification_tooling": {
+    "verification_script": "scripts/v17_verify_baseline.py",
+    "existing_test_files": [
+      "tests/conftest.py",
+      "tests/test_config.py",
+      "tests/test_indexing.py",
+      "tests/test_data_validation.py",
+      "tests/test_splits.py",
+      "tests/test_dataset.py",
+      "tests/test_model.py",
+      "tests/test_training.py",
+      "tests/test_manifest_integrity.py"
+    ],
+    "note_stale_existing_test": "tests/test_config.py:9 expected 'HAM10000' instead of 'HAM10000_ISIC2019_Unified'; reconciled in V17.0 Stage F.",
+    "pending_local_checks": [
+      "artifacts/checkpoints/best_model.pt SHA-256 verification",
+      "git status --porcelain working tree check",
+      "pytest automated execution",
+      "frontend npm run build verification"
+    ]
+  },
+  "captured_at_utc": "2026-12-02T10:44:28Z",
+  "environment_verified": {
+    "os": "Windows",
+    "os_release": "10",
+    "python_version": "3.11.3",
+    "cpu_count": 12,
+    "torch_version": "2.15.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_device_name": null,
+    "packages": {
+      "torch": "2.15.0+cpu",
+      "torchvision": "0.29.2+cpu",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0",
+      "fastapi": "0.162.0",
+      "pydantic": "2.14.1",
+      "pillow": "13.0.0",
+      "uvicorn": "0.54.0",
+      "pyyaml": "6.0.3",
+      "python-multipart": "0.0.32",
+      "pytest": "9.2.0",
+      "scikit-learn": null,
+      "scipy": null,
+      "timm": null
+    }
+  },
+  "artifact_hashes": {
+    "artifacts/checkpoints/best_model.pt": {
+      "exists": true,
+      "size_bytes": 48670565,
+      "sha256": "88273cdd323d4830ff1b478dd6f5f6b9c3292607921e050bd8caf8cd1eb15428"
+    },
+    "artifacts/checkpoints/last_checkpoint.pt": {
+      "exists": true,
+      "size_bytes": 48670565,
+      "sha256": "88273cdd323d4830ff1b478dd6f5f6b9c3292607921e050bd8caf8cd1eb15428"
+    },
+    "artifacts/training_history.json": {
+      "exists": true,
+      "size_bytes": 2230,
+      "sha256": "44dc7f9d9d6529a62b0043adf162ef943289549db18b11e736487fa1ae54cc1c"
+    },
+    "artifacts/evaluation_results.json": {
+      "exists": true,
+      "size_bytes": 2095,
+      "sha256": "e23d309a958418930ba06ae148e58f3321f212f39818b428dec065fa2cbc0405"
+    },
+    "artifacts/confusion_matrix.csv": {
+      "exists": true,
+      "size_bytes": 197,
+      "sha256": "f3ac130c2f3f3947c7653c10142dda98b7ebddbb8cca31512026b569b83ada19"
+    },
+    "configs/data.yaml": {
+      "exists": true,
+      "size_bytes": 1306,
+      "sha256": "0d9fcc0e93d53129a4ae73fc44212ce26834afe861d2d8e7a2cb459092969a23"
+    },
+    "configs/model.yaml": {
+      "exists": true,
+      "size_bytes": 183,
+      "sha256": "2d95f0594f87353fc8e55ad1173757d76bcc2792367694ba6f8f3ae7a9104bf9"
+    },
+    "configs/train.yaml": {
+      "exists": true,
+      "size_bytes": 634,
+      "sha256": "9448fee68b59242c9b25c184fa6714ad8f349cbb7afede90fba589106adb06f6"
+    },
+    "data/manifests/quarantined_records.csv": {
+      "exists": true,
+      "size_bytes": 52938,
+      "sha256": "bd011cb048196963c133e103e532ae6d329801f3e9d6a0cfe1a4e54ac637f293"
+    },
+    "data/manifests/split_manifest.csv": {
+      "exists": true,
+      "size_bytes": 350038,
+      "sha256": "16861b583f59ccc02c12299580851b287afb8882ac46f2b207ace8e6ca81ec2f"
+    },
+    "data/manifests/split_manifest.json": {
+      "exists": true,
+      "size_bytes": 538,
+      "sha256": "7c1b355570ce535c345097e91c82927ecacefb70b505bd00c99ac13951ac2220"
+    },
+    "data/manifests/test.csv": {
+      "exists": true,
+      "size_bytes": 51941,
+      "sha256": "c2e1328fc3bd1fe172970b8b53563d4f5f4e6120f66a731e73077bd752ddd9d5"
+    },
+    "data/manifests/train.csv": {
+      "exists": true,
+      "size_bytes": 248063,
+      "sha256": "b29e39f18837504bae6ea51f84d67bbd2718d1bbccf9e66d2a3296c2cba3fb19"
+    },
+    "data/manifests/unified_split_manifest.csv": {
+      "exists": true,
+      "size_bytes": 4180582,
+      "sha256": "3649e9836b81c422926be2615b5845f6a89481fde9d862ed1ec5023636ae802e"
+    },
+    "data/manifests/unified_test.csv": {
+      "exists": true,
+      "size_bytes": 658308,
+      "sha256": "20d96e28769fc185fe87613aeff2b564b7adb69c95dd8679ce0ee9fb409d79b3"
+    },
+    "data/manifests/unified_train.csv": {
+      "exists": true,
+      "size_bytes": 2878532,
+      "sha256": "445ba95e2c481c0571d89b5d69deb513aa519a201bcf931dc90ca3f8d65832dc"
+    },
+    "data/manifests/unified_val.csv": {
+      "exists": true,
+      "size_bytes": 643924,
+      "sha256": "c11499ffafc063ab602eeb07bc09b412325f5cd83c3808eb55c7fb73a5e645ff"
+    },
+    "data/manifests/val.csv": {
+      "exists": true,
+      "size_bytes": 50092,
+      "sha256": "949096a4a07cde5e8df09de53c32eac399fa3a401383206fbdc95619430e6885"
+    }
+  },
+  "v16_backup": {
+    "backup_dir": "artifacts/backups/v16_baseline_backup",
+    "total_files": 18,
+    "created_at_utc": "2026-12-02T07:24:19Z",
+    "reused_existing_trusted_backup": true
+  },
+  "verification_runs": {
+    "executed": true,
+    "pytest": {
+      "exit_code": 0,
+      "passed": true,
+      "output_tail": "tests/test_prediction_distinctness.py::test_no_static_fallback_values PASSED [ 47%]\ntests/test_prediction_distinctness.py::test_inference_service_diagnostics PASSED [ 49%]\ntests/test_splits.py::test_split_creates_leakage_free_partitions PASSED  [ 50%]\ntests/test_splits.py::test_manifest_files_saved_with_hash PASSED         [ 52%]\ntests/test_splits.py::test_split_leakage_detector_raises PASSED          [ 53%]\ntests/test_training.py::test_early_stopping PASSED                       [ 54%]\ntests/test_training.py::test_class_weights_computation PASSED            [ 56%]\ntests/test_training.py::test_synthetic_trainer_smoke PASSED              [ 57%]\ntests/test_v17_data_authenticity.py::test_health_vs_ready_separation PASSED [ 59%]\ntests/test_v17_data_authenticity.py::test_experiments_and_history_never_fabricate_when_missing PASSED [ 60%]\ntests/test_v17_data_authenticity.py::test_experiments_preserves_null_for_uncomputed_roc_auc_and_ece PASSED [ 61%]\ntests/test_v17_data_authenticity.py::test_efficientnet_pretrained_failure_does_not_fallback_silently PASSED [ 63%]\ntests/test_v17_data_authenticity.py::test_static_runtime_scan_has_no_banned_v15_fake_literals PASSED [ 64%]\ntests/test_v17_dataset_governance.py::test_perceptual_hashing_and_digest_cache PASSED [ 66%]\ntests/test_v17_dataset_governance.py::test_governance_auditor_and_non_destructive_export PASSED [ 67%]\ntests/test_v17_dataset_governance.py::test_multistage_recompressed_resized_vignette_and_uniform_collisions PASSED [ 69%]\ntests/test_v17_dataset_governance.py::test_within_split_representative_selection_and_provenance PASSED [ 70%]\ntests/test_v17_dataset_governance.py::test_quarantine_overlap_classification_permitted_unresolved_prohibited PASSED [ 71%]\ntests/test_v17_dataset_governance.py::test_gatekeeper_defaults_to_full_manifest_coverage PASSED [ 73%]\ntests/test_v17_dataset_governance.py::test_external_cohort_auditor_rejects_overlap_and_bad_modality PASSED [ 74%]\ntests/test_v17_dataset_governance.py::test_digest_cache_invalidation_on_version_and_file_change PASSED [ 76%]\ntests/test_v17_dataset_governance.py::test_budget_overflow_and_low_info_cap_accounting PASSED [ 77%]\ntests/test_v17_dataset_governance.py::test_low_information_cross_split_unresolved_vs_rejected_accounting PASSED [ 78%]\ntests/test_v17_dataset_governance.py::test_historical_eval_partitions_preserved_during_proposed_export PASSED [ 80%]\ntests/test_v17_dataset_governance.py::test_training_governance_gate_blocks_unresolved_quarantine_or_leakage PASSED [ 81%]\ntests/test_v17_duplicate_quality.py::test_duplicate_detection_quality_regimes_and_vignette_isolation PASSED [ 83%]\ntests/test_v17_duplicate_quality.py::test_end_to_end_crop_and_vignette_audit_regimes PASSED [ 84%]\ntests/test_v17_inference_and_gradcam_smoke.py::test_real_predictor_and_gradcam_cpu_smoke PASSED [ 85%]\ntests/test_v17_inference_and_gradcam_smoke.py::test_api_predict_explain_and_auth_smoke PASSED [ 87%]\ntests/test_v17_security_and_champion.py::test_champion_overwrite_protection PASSED [ 88%]\ntests/test_v17_security_and_champion.py::test_checkpoint_integrity_verification PASSED [ 90%]\ntests/test_v17_security_and_champion.py::test_auth_scrypt_rbac_and_revocation PASSED [ 91%]\ntests/test_v17_security_and_champion.py::test_dataset_image_id_traversal_rejected PASSED [ 92%]\ntests/test_v17_security_and_champion.py::test_registry_no_absolute_host_paths_or_unhandled_corrupt_errors PASSED [ 94%]\ntests/test_v17_verification_scripts.py::test_verify_baseline_preserves_trusted_backup_and_fails_on_hash_mismatch PASSED [ 95%]\ntests/test_v17_verification_scripts.py::test_verify_baseline_nonzero_exit_when_checks_fail PASSED [ 97%]\ntests/test_v17_verification_scripts.py::test_audit_cli_archives_history_writes_quarantine_json_and_fails_on_prohibited PASSED [ 98%]\ntests/test_v17_verification_scripts.py::test_audit_cli_then_gate7_roundtrip_and_prepare_clean_candidate PASSED [100%]\n\n============================= 71 passed in 17.18s ============================="
+    },
+    "frontend_build": {
+      "exit_code": 0,
+      "passed": true,
+      "output_tail": "\n> frontend@0.1.0 build\n> tsc -b && vite build\n\n\u001b[36mvite v6.4.5 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m\u00e2\u0153\u201c\u001b[39m 1597 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.56 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u00e2\u201d\u201a gzip:  0.33 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DUbVRgm-.css  \u001b[39m\u001b[1m\u001b[2m 26.51 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u00e2\u201d\u201a gzip:  5.53 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-DFocl3qQ.js   \u001b[39m\u001b[1m\u001b[2m283.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u00e2\u201d\u201a gzip: 79.56 kB\u001b[22m\n\u001b[32m\u00e2\u0153\u201c built in 1.73s\u001b[39m"
+    }
+  },
+  "hash_verification": {
+    "passed": true,
+    "trusted_reference_present": true,
+    "checked_files": 18,
+    "verified_files": 18,
+    "mismatches": []
+  },
+  "trusted_baseline_hashes": {
+    "artifacts/checkpoints/best_model.pt": {
+      "exists": true,
+      "size_bytes": 48670565,
+      "sha256": "88273cdd323d4830ff1b478dd6f5f6b9c3292607921e050bd8caf8cd1eb15428"
+    },
+    "artifacts/checkpoints/last_checkpoint.pt": {
+      "exists": true,
+      "size_bytes": 48670565,
+      "sha256": "88273cdd323d4830ff1b478dd6f5f6b9c3292607921e050bd8caf8cd1eb15428"
+    },
+    "artifacts/training_history.json": {
+      "exists": true,
+      "size_bytes": 2230,
+      "sha256": "44dc7f9d9d6529a62b0043adf162ef943289549db18b11e736487fa1ae54cc1c"
+    },
+    "artifacts/evaluation_results.json": {
+      "exists": true,
+      "size_bytes": 2095,
+      "sha256": "e23d309a958418930ba06ae148e58f3321f212f39818b428dec065fa2cbc0405"
+    },
+    "artifacts/confusion_matrix.csv": {
+      "exists": true,
+      "size_bytes": 197,
+      "sha256": "f3ac130c2f3f3947c7653c10142dda98b7ebddbb8cca31512026b569b83ada19"
+    },
+    "configs/data.yaml": {
+      "exists": true,
+      "size_bytes": 1306,
+      "sha256": "0d9fcc0e93d53129a4ae73fc44212ce26834afe861d2d8e7a2cb459092969a23"
+    },
+    "configs/model.yaml": {
+      "exists": true,
+      "size_bytes": 183,
+      "sha256": "2d95f0594f87353fc8e55ad1173757d76bcc2792367694ba6f8f3ae7a9104bf9"
+    },
+    "configs/train.yaml": {
+      "exists": true,
+      "size_bytes": 634,
+      "sha256": "9448fee68b59242c9b25c184fa6714ad8f349cbb7afede90fba589106adb06f6"
+    },
+    "data/manifests/quarantined_records.csv": {
+      "exists": true,
+      "size_bytes": 52938,
+      "sha256": "bd011cb048196963c133e103e532ae6d329801f3e9d6a0cfe1a4e54ac637f293"
+    },
+    "data/manifests/split_manifest.csv": {
+      "exists": true,
+      "size_bytes": 350038,
+      "sha256": "16861b583f59ccc02c12299580851b287afb8882ac46f2b207ace8e6ca81ec2f"
+    },
+    "data/manifests/split_manifest.json": {
+      "exists": true,
+      "size_bytes": 538,
+      "sha256": "7c1b355570ce535c345097e91c82927ecacefb70b505bd00c99ac13951ac2220"
+    },
+    "data/manifests/test.csv": {
+      "exists": true,
+      "size_bytes": 51941,
+      "sha256": "c2e1328fc3bd1fe172970b8b53563d4f5f4e6120f66a731e73077bd752ddd9d5"
+    },
+    "data/manifests/train.csv": {
+      "exists": true,
+      "size_bytes": 248063,
+      "sha256": "b29e39f18837504bae6ea51f84d67bbd2718d1bbccf9e66d2a3296c2cba3fb19"
+    },
+    "data/manifests/unified_split_manifest.csv": {
+      "exists": true,
+      "size_bytes": 4180582,
+      "sha256": "3649e9836b81c422926be2615b5845f6a89481fde9d862ed1ec5023636ae802e"
+    },
+    "data/manifests/unified_test.csv": {
+      "exists": true,
+      "size_bytes": 658308,
+      "sha256": "20d96e28769fc185fe87613aeff2b564b7adb69c95dd8679ce0ee9fb409d79b3"
+    },
+    "data/manifests/unified_train.csv": {
+      "exists": true,
+      "size_bytes": 2878532,
+      "sha256": "445ba95e2c481c0571d89b5d69deb513aa519a201bcf931dc90ca3f8d65832dc"
+    },
+    "data/manifests/unified_val.csv": {
+      "exists": true,
+      "size_bytes": 643924,
+      "sha256": "c11499ffafc063ab602eeb07bc09b412325f5cd83c3808eb55c7fb73a5e645ff"
+    },
+    "data/manifests/val.csv": {
+      "exists": true,
+      "size_bytes": 50092,
+      "sha256": "949096a4a07cde5e8df09de53c32eac399fa3a401383206fbdc95619430e6885"
+    }
+  },
+  "validation_status": "VALIDATED",
+  "validation_history": [
+    {
+      "timestamp_utc": "2026-12-02T09:51:31Z",
+      "validation_status": "FAILED_CHECKS",
+      "hash_verification_passed": true,
+      "checks_executed": true,
+      "pytest_passed": false,
+      "frontend_build_passed": true
+    },
+    {
+      "timestamp_utc": "2026-12-02T10:21:41Z",
+      "validation_status": "FAILED_CHECKS",
+      "hash_verification_passed": true,
+      "checks_executed": true,
+      "pytest_passed": false,
+      "frontend_build_passed": true
+    },
+    {
+      "timestamp_utc": "2026-12-02T10:44:28Z",
+      "validation_status": "VALIDATED",
+      "hash_verification_passed": true,
+      "checks_executed": true,
+      "pytest_passed": true,
+      "frontend_build_passed": true
+    }
+  ],
+  "governance_audit_reference": {
+    "path": "artifacts/reports/v17_dataset_governance_audit.json",
+    "sha256": "43600bf065f2931ba83bb0c61ee855946f053c3a60cde675811210ff3e5d1e2e",
+    "audit_version": "v17.0.4",
+    "algorithm_version": "v17.0.4-multiscale-aperture-ssim-ncc",
+    "integrity_gate_passed": true,
+    "dependent_training_allowed": false,
+    "dataset_version": "v16_canonical_baseline"
+  }
+}

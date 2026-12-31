@@ -1,0 +1,47 @@
+{
+  "archive_note": "V15 collapsed-model diagnostic artifact archived in V17.0. No longer read by backend/app/api/routes/experiments.py.",
+  "original_path": "artifacts/reports/metrics.json",
+  "overall_accuracy": 0.11,
+  "balanced_accuracy": 0.1429,
+  "top2_accuracy": 0.1431,
+  "macro_precision": 0.0157,
+  "macro_recall": 0.1429,
+  "macro_f1": 0.0283,
+  "weighted_f1": 0.0218,
+  "macro_roc_auc": 0.5014,
+  "expected_calibration_error": 0.1363,
+  "calibration_bins": [
+    {
+      "bin_idx": 2,
+      "range": [0.2, 0.3],
+      "count": 1509,
+      "accuracy": 0.11,
+      "confidence": 0.2463,
+      "gap": 0.1363
+    }
+  ],
+  "per_class": {
+    "akiec": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 50, "roc_auc": 0.5135},
+    "bcc": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 78, "roc_auc": 0.5618},
+    "bkl": {"precision": 0.11, "recall": 1.0, "f1": 0.1982, "support": 166, "roc_auc": 0.4745},
+    "df": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 18, "roc_auc": 0.5152},
+    "mel": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 168, "roc_auc": 0.5275},
+    "nv": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 1007, "roc_auc": 0.5047},
+    "vasc": {"precision": 0.0, "recall": 0.0, "f1": 0.0, "support": 22, "roc_auc": 0.4128}
+  },
+  "temperature": 1.18,
+  "confusion_matrix": {
+    "classes": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"],
+    "matrix": [
+      [0, 0, 50, 0, 0, 0, 0],
+      [0, 0, 78, 0, 0, 0, 0],
+      [0, 0, 166, 0, 0, 0, 0],
+      [0, 0, 18, 0, 0, 0, 0],
+      [0, 0, 168, 0, 0, 0, 0],
+      [0, 0, 1007, 0, 0, 0, 0],
+      [0, 0, 22, 0, 0, 0, 0]
+    ]
+  },
+  "total_test_samples": 1509,
+  "total_errors": 1343
+}

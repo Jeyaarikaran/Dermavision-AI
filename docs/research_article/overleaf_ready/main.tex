@@ -1,0 +1,335 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite,amsmath,amssymb,amsfonts,graphicx,booktabs,array,tabularx,url,balance}
+\setlength{\textfloatsep}{6pt plus 1pt minus 2pt}
+\setlength{\dbltextfloatsep}{6pt plus 1pt minus 2pt}
+\setlength{\floatsep}{5pt plus 1pt minus 2pt}
+\setlength{\dblfloatsep}{5pt plus 1pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\begin{document}
+\title{Enhanced Skin Lesion Classification Using Attention-Enhanced Hybrid CNN-Transformer for Robust Skin Cancer Detection}
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Daniyel Antony Raj S D}
+\IEEEauthorblockA{\textit{Dept. of Information Technology}\\
+\textit{Saveetha Engineering College}\\Chennai, Tamil Nadu, India\\Reg. No: 212224220018}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Ragul K}
+\IEEEauthorblockA{\textit{Dept. of Computer Science \& Eng.}\\
+\textit{Saveetha Engineering College}\\Chennai, Tamil Nadu, India\\Reg. No: 212224040258}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Jeyaarikaran P}
+\IEEEauthorblockA{\textit{Dept. of AI \& Machine Learning}\\
+\textit{Saveetha Engineering College}\\Chennai, Tamil Nadu, India\\Reg. No: 212224240064}
+\linebreakand
+\IEEEauthorblockN{4\textsuperscript{th} Ms. Yashini P (Mentor)}
+\IEEEauthorblockA{\textit{Assistant Professor (OG)}\\
+\textit{Saveetha Engineering College}\\Chennai, Tamil Nadu, India\\Project Guide --- Team 189}
+\and
+\IEEEauthorblockN{5\textsuperscript{th} Dr. Resmi R Nair (Mentor)}
+\IEEEauthorblockA{\textit{Faculty Guide}\\
+\textit{Saveetha Engineering College}\\Chennai, Tamil Nadu, India\\Project Guide --- Team 189}
+}
+\maketitle
+\begin{abstract}
+Dermoscopic classifiers often show strong benchmark accuracy yet stumble in live web apps because of duplicate leakage, overconfident probabilities, and orientation drift in saliency maps. We present DermaVision AI, a seven-class research system covering actinic keratoses and intraepithelial carcinoma, basal cell carcinoma, benign keratosis-like lesions, dermatofibroma, melanoma, melanocytic nevus, and vascular lesions. Its Attention-Enhanced Hybrid CNN-Transformer pairs an EfficientNet-B0 stem with a Convolutional Block Attention Module (CBAM) and an eight-head Vision Transformer bridge (17,407,973 parameters). Trained on 24,316 deduplicated HAM10000 and ISIC 2019 images, the model reaches 74.62\% test accuracy (3,652 held-out images; 76.24\% validation accuracy), 0.7229 weighted F1-score, and 0.9060 macro ROC-AUC. Temperature scaling lowers calibration error to 0.0734, and a six-state gate lifts accepted accuracy to 84.15\% (73.08\% coverage). Research prototype only; not a medical device.
+\end{abstract}
+\begin{IEEEkeywords}
+Skin cancer detection, hybrid CNN-Transformer, CBAM, Grad-CAM++, temperature scaling, dataset governance.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Early clinical triage of pigmented skin lesions relies heavily on dermoscopy, where specialists inspect subsurface pigment networks, atypical globules, vascular patterns, and blue-white structures before deciding whether to perform a biopsy. Deep convolutional networks accelerated automated skin-lesion recognition once large annotated archives became public \cite{b1}-\cite{b3}. Compact convolutional backbones such as EfficientNet-B0 \cite{b4} remain attractive for university research labs and CPU-constrained deployments because a four-million-parameter model processes an image in tens of milliseconds without requiring server-grade graphics hardware.
+
+Tests run inside a live web interface expose practical bugs hidden by offline benchmark tables. Auditing our working EfficientNet-B0 prototype across 24,895 merged HAM10000 and ISIC 2019 images surfaced four operational failures. Benign melanocytic nevi occupy 51.7\% of the training split, while dermatofibroma and vascular lesions sit near 1\% each. Under inverse-frequency loss weighting, our reproduced baseline still assigned 348 of 676 clean test melanomas to melanocytic nevus (30.92\% recall). Across 13 fine-tuning epochs, training loss fell to 0.1734 while validation loss climbed to 1.5211, yielding 0.1794 raw test calibration error. On top of miscalibration, web users upload smartphone photographs, blurry frames, and out-of-taxonomy lesions such as squamous cell carcinoma, yet raw softmax still emits high confidence for every upload. Duplicated image loaders across scripts and web endpoints also desynchronize EXIF rotation tags, and upscaling an 8-bit colormapped 7x7 heatmap creates banded rings and shifted peak crosshairs on non-square images.
+
+To fix these faults without touching our SHA-256-pinned V16 baseline, we trained an isolated 17,407,973-parameter Attention-Enhanced Hybrid CNN-Transformer on a deduplicated 24,316-image split. We paired it with unified EXIF-first loading, float32 Grad-CAM++ upscaling, validation temperature scaling, and a six-state abstention gate.
+
+
+\section{Background and Related Literature}
+\subsection{Convolutional, Ensemble, and Attention-Hybrid Classifiers}
+Automated dermatology gained wide momentum when Esteva et al. \cite{b1} fine-tuned Inception-v3 on 129,450 clinical and dermoscopic photographs, reaching 72.1\% three-class accuracy and 55.4\% nine-class accuracy alongside board-certified dermatologists. Open multi-source datasets made reproducible comparison possible. Tschandl et al. \cite{b2} released HAM10000 with 10,015 seven-class dermoscopic images and explicit lesion identifiers. Hernandez-Perez, Combalia et al. \cite{b3} later curated BCN20000 to capture difficult real-world acquisitions across acral, mucosal, and oversized lesions later merged into ISIC 2019.
+
+Subsequent studies pursued stronger accuracy through compound scaling, ensembling, and attention mechanisms. Tan and Le \cite{b4} showed that compound scaling of depth, width, and resolution lets EfficientNet-B0 rival much heavier networks at a fraction of the compute cost. Gessert et al. \cite{b5} won the ISIC 2019 challenge by combining multi-resolution EfficientNets, SENet, and ResNeXt with optional patient metadata, achieving 74.2\% five-fold cross-validation balanced accuracy and 63.6\% on the official hidden test leaderboard. Focusing on interpretability, Nigar et al. \cite{b6} paired ResNet-18 with local surrogate explanations (LIME) across eight ISIC 2019 classes and reported 94.47\% overall accuracy. To combine local spatial selectivity with long-range lesion context, Woo et al. \cite{b7} introduced the Convolutional Block Attention Module (CBAM) and Dosovitskiy et al. \cite{b8} popularized global self-attention over image tokens in the Vision Transformer (ViT).
+
+\subsection{Partition Leakage and Shortcut Artifacts}
+Cassidy et al. \cite{b9} audited ISIC 2016-2020 and found heavy duplicate overlap across folders, which pushes reported accuracy artificially high. Winkler et al. \cite{b10} showed that surgical ink marks near benign moles can trigger false melanoma predictions. Here, SHA-256 and perceptual-hash checks isolate duplicates before training. Our explanation API also tracks attention falling inside the outer 10\% border to flag vignette or ruler shortcuts.
+
+\subsection{Gradient-Based Visual Explanations}
+LIME needs hundreds of forward passes per upload, which feels slow on CPU servers. Grad-CAM \cite{b11} and Grad-CAM++ \cite{b12} compute saliency maps from one backward pass instead. In web services, three coding mistakes still warp those maps: resizing 8-bit colormapped tiles, cropping portrait uploads into squares, and leaving PyTorch hooks unlocked under parallel traffic.
+
+\subsection{Confidence Calibration, Abstention, and Domain Shift}
+Standard cross-entropy training pushes probabilities too close to 1.0 even on wrong predictions. Guo et al. \cite{b13} fixed that drift by fitting one temperature scalar on validation logits. Liu et al. \cite{b14} scored raw logits with free energy to catch unfamiliar images. Smartphone datasets such as PAD-UFES-20 \cite{b15} show why dermoscopy models should abstain on casual camera uploads.
+
+\subsection{Recent Attention-Transformer and Hybrid Explainability Studies}
+Two 2025 papers follow a closely related path. Rani and Santhiya \cite{b16} added adaptive attention to a Vision Transformer for dermoscopic classification, and Jaya et al. \cite{b17} paired a hybrid CNN with enhanced Grad-CAM maps across multiple skin classes. Table I links each prior study to a concrete module in DermaVision AI.
+
+\begin{table*}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Summary of Prior Literature Grouped by Failure Mode and Engineering Choice in DermaVision AI}\label{tab:lit_matrix}
+\begin{tabular}{@{}L{2.8cm}L{2.5cm}L{3.9cm}L{3.4cm}L{4.0cm}@{}}\toprule
+\textbf{Reference} & \textbf{Topic / Failure Mode} & \textbf{Core Method} & \textbf{Key Finding} & \textbf{How DermaVision AI Responds} \\ \midrule
+Esteva et al. \cite{b1} & Clinical and dermoscopic screening & Inception-v3 transfer learning (129,450 images) & 72.1\% (3-class) and 55.4\% (9-class) & Reports exact seven-class dermoscopic scope \\
+Tschandl et al. \cite{b2}; Hernandez-Perez et al. \cite{b3} & Public dermoscopy archives & HAM10000 (7 classes) and BCN20000 lesions & Histopathology-backed lesion IDs & 24,316 clean rows; 633 quarantined; 579 isolated \\
+Tan \& Le \cite{b4}; Gessert et al. \cite{b5} & Compact vs. ensemble EfficientNets & Compound scaling; ISIC 2019 ensemble & EfficientNet-B0 speed; 63.6\% test bal. acc. & Single EfficientNet-B0 stem for laptop serving \\
+Nigar et al. \cite{b6}; Woo et al. \cite{b7}; Dosovitskiy et al. \cite{b8} & Explainability and attention blocks & ResNet-18 + LIME; CBAM; Vision Transformer & 94.47\% ISIC 2019 acc.; global context & Trained CBAM + 8-head ViT bridge in PyTorch \\
+Cassidy et al. \cite{b9}; Winkler et al. \cite{b10} & Split leakage and border bias & ISIC duplicate audit; surgical ink test & Leakage inflates scores; ink shifts risk & pHash/dHash gates plus 10\% border-attention ratio \\
+Selvaraju et al. \cite{b11}; Chattopadhay et al. \cite{b12} & Gradient saliency maps & Grad-CAM and Grad-CAM++ & Single-pass class localization & RLock float32 upscale to post-EXIF frame \\
+Guo et al. \cite{b13}; Liu et al. \cite{b14}; Pacheco et al. \cite{b15} & Calibration and domain shift & Temperature scaling; energy; PAD-UFES-20 & Lowers ECE; detects unfamiliar inputs & Val-fitted T = 1.3249 and six-state gate \\
+Rani \& Santhiya \cite{b16}; Jaya et al. \cite{b17} & 2025 ViT and hybrid XAI & Adaptive ViT; hybrid CNN + Grad-CAM & Attention and visual maps aid review & Trained hybrid model with float32 Grad-CAM++ \\
+\bottomrule\end{tabular}\end{table*}
+
+\section{Dataset Governance and Canonical Preprocessing}
+\subsection{Seven-Class Clinical Taxonomy and Leakage Controls}
+Indexes 0 through 6 map to seven full category names: actinic keratoses and intraepithelial carcinoma (0), basal cell carcinoma (1), benign keratosis-like lesions (2), dermatofibroma (3), melanoma (4), melanocytic nevus (5), and vascular lesions (6). This fixed ordering is verified across configuration files, checkpoint metadata, backend API settings, Grad-CAM utilities, and frontend schemas. Starting from 24,895 active HAM10000 \cite{b2} and ISIC 2019 \cite{b3} records plus 633 quarantined rows (exact collisions, label conflicts, and squamous cell carcinoma), a multi-scale perceptual-hash audit isolated 579 extra near-duplicate or conflicting entries. That yields the 24,316-image clean split used here (16,990 train, 3,674 val, 3,652 held-out test; seed 42; zero cross-split image or authentic lesion overlap).
+
+Table II details the per-class sample counts. Severe class imbalance is built into the archive: melanocytic nevus accounts for more than half of all records, whereas dermatofibroma (238 total) and vascular lesions (249 total) each stay near 1\%. All training scripts enforce six pre-flight gates checking manifest schemas, contiguous labels, physical disk paths, zero cross-split exact duplicates, and zero cross-split lesion-identifier overlap.
+
+\begin{table}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Per-Class Distribution of the Clean HAM10000 and ISIC 2019 Splits}\label{tab:dataset_splits}
+\begin{tabular}{@{}L{3.4cm}rrrr@{}}\toprule
+\textbf{Clinical Category} & \textbf{Train} & \textbf{Val} & \textbf{Test} & \textbf{Total} \\ \midrule
+Actinic keratoses and intraepithelial carcinoma & 662 & 117 & 76 & 855 \\
+Basal cell carcinoma & 2,273 & 494 & 498 & 3,265 \\
+Benign keratosis-like lesions & 1,804 & 393 & 395 & 2,592 \\
+Dermatofibroma & 166 & 35 & 37 & 238 \\
+Melanoma & 3,112 & 673 & 676 & 4,461 \\
+Melanocytic nevus & 8,800 & 1,925 & 1,931 & 12,656 \\
+Vascular lesions & 173 & 37 & 39 & 249 \\
+\textbf{Total Clean Split} & \textbf{16,990} & \textbf{3,674} & \textbf{3,652} & \textbf{24,316} \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Unified EXIF-First Image Loader}
+Earlier scripts and API routes decoded images separately, which dropped EXIF Tag 274 rotation before RGB conversion and fed sideways uploads to the classifier. One shared helper (load\_and\_preprocess\_image) now handles CLI evaluation, /predict, /batch-predict, and /explain. It reads original size, color mode, and Tag 274 first, runs ImageOps.exif\_transpose before RGB conversion, records scale factors (sx, sy), and resizes to 224x224 with ImageNet normalization (Table III).
+
+\begin{table}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Canonical EXIF Tag 274 and Color-Mode Normalization Matrix}\label{tab:exif_matrix}
+\begin{tabular}{@{}L{2.6cm}L{2.4cm}L{2.8cm}@{}}\toprule
+\textbf{Input Attribute} & \textbf{Canonical Action} & \textbf{Verification Check} \\ \midrule
+EXIF Tag 1 & Identity pass-through & 0.0 logit diff \\
+EXIF Tags 2-4 & Mirror / 180 deg transpose & MAE < 5.0 levels \\
+EXIF Tags 5-8 & 90/270 deg + swap W0, H0 & MAE < 5.0 levels \\
+Grayscale (L) & Post-EXIF 3-channel RGB & (3, 224, 224) tensor \\
+Alpha (RGBA) & Post-EXIF drop alpha & 3-channel tensor \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Hybrid CNN-Transformer Architecture, XAI Engine, and Calibration}
+\subsection{Attention-Enhanced Hybrid CNN-Transformer Architecture}
+Convolutional filters pick up local pigment dots and streaks cleanly, while self-attention compares distant borders across the entire lesion \cite{b8,b16}. Motivated by recent hybrid skin studies \cite{b16,b17}, DermaVisionEfficientNet (Fig. 2) joins both modules inside the runtime pipeline of Fig. 1.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.92\textwidth,height=1.55in,keepaspectratio]{figures/fig1_pipeline.png}
+\caption{DermaVision AI V18 inference and explanation pipeline: EXIF-first preprocessing feeds the trained Hybrid CNN-Transformer (17.41M params), 4-view dihedral TTA with temperature scaling (T = 1.3249) and energy screening, and RLock-guarded float32 Grad-CAM++ restoration.}\label{fig:pipeline}\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.94\textwidth,height=1.78in,keepaspectratio]{figures/fig2_hybrid_cnn_transformer.png}
+\caption{Trained Attention-Enhanced Hybrid CNN-Transformer architecture (DermaVisionEfficientNet): EfficientNet-B0 stem (1280x7x7), CBAM channel/spatial attention (204,898 params), 49-token eight-head Pre-LayerNorm Vision Transformer bridge (13,186,560 params), and seven-class head (8,967 params).}\label{fig:hybrid_arch}\end{figure*}
+The hybrid architecture processes an EXIF-oriented 3x224x224 RGB tensor through four modular stages: 1) Convolutional Stem and EfficientNet-B0 Backbone: Sixteen MBConv blocks \cite{b4} extract local features and compress spatial size from 224x224 to 1280x7x7 (4,007,548 parameters). 2) Convolutional Block Attention Module (CBAM): Applied over 1,280 channels (204,898 parameters) following Woo et al. \cite{b7}, Channel Attention merges average and max pooling via a shared MLP (1280 -> 80 -> 1280, ratio 16) with sigmoid gating; Spatial Attention concatenates mean and max maps and runs a 7x7 convolution. 3) Spatial Vision Transformer Bridge: The 1280x7x7 tensor flattens into 49 tokens with learnable positional embeddings. One Pre-LayerNorm block (13,186,560 parameters) runs eight-head self-attention, a two-layer GELU FFN (1280 -> 2560 -> 1280, dropout 0.1), residual adds, and reshapes back to 1280x7x7. 4) Classification Head: Global average pooling feeds dropout (0.25) and a seven-output linear layer (8,967 parameters). Table IV lists parameter counts and clean-split results.
+
+\begin{table}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Implemented Model Variants and Exact Parameter Counts in PyTorch}\label{tab:hybrid_variants}
+\begin{tabular}{@{}L{3.45cm}rrL{1.7cm}@{}}\toprule
+\textbf{Architecture Variant} & \textbf{Attention / ViT} & \textbf{Total Params} & \textbf{Status / Test} \\ \midrule
+EfficientNet-B0 Baseline (V16) & 0 & 4,016,515 & 73.08\% clean \\
+EfficientNet-B0 + CBAM (V18) & 204,898 & 4,221,413 & 73.66\% test \\
+EfficientNet-B0 + ViT Bridge & 13,186,560 & 17,203,075 & Coded (Config) \\
+\textbf{Hybrid CNN-Transformer (V18)} & \textbf{13,391,458} & \textbf{17,407,973} & \textbf{74.62\% (TTA4)} \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Deployed Full-Stack System and Backbone Configuration}
+Fig. 3 connects three layers in the live app. Layer A runs offline duplicate audits, lesion-grouped splits, model training, and validation-only JSON sidecar fitting. Layer B serves authenticated FastAPI routes (/predict, /batch-predict, /explain) with 15 MB upload caps, EXIF-first loading, 4-view dihedral test-time augmentation, and the six-state gate. Layer C renders six React 18 research screens directly from real disk artifacts and live PyTorch outputs.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.94\textwidth,height=2.05in,keepaspectratio]{figures/fig3_system_architecture.png}
+\caption{Deployed full-stack architecture across (A) the governed offline data and V18 Hybrid training pipeline, (B) the FastAPI/PyTorch inference, calibration, six-state gate, and Grad-CAM++ service, and (C) the React 18/TypeScript research dashboard.}\label{fig:system_arch}\end{figure*}
+Table V outlines the EfficientNet-B0 stem \cite{b4}. On our 2,048 MiB NVIDIA MX550 laptop GPU, we froze the 4,007,548 warm-started stem parameters over cached 1280x7x7 float16 feature maps and trained the 13,400,425 CBAM, ViT, and head weights for 8 AMP epochs (AdamW, cosine decay, label smoothing 0.05, tempered weights gamma = 0.18, Mixup 0.20, dihedral D4 flips, EMA 0.995). Validation accuracy peaked at epoch 2 (76.10\% single-view, 76.24\% four-view TTA). The original V16 checkpoint (4,016,515 params, SHA-256 88273cdd323d4830...) stayed strictly read-only for comparison.
+
+\begin{table}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{EfficientNet-B0 Stem and Hybrid Head Stages}\label{tab:effnet_stages}
+\begin{tabular}{@{}cL{2.5cm}ccc@{}}\toprule
+\textbf{Stage} & \textbf{Operator} & \textbf{Res.} & \textbf{Ch.} & \textbf{Lyr} \\ \midrule
+1 & Conv 3x3, stride 2 & 224->112 & 32 & 1 \\
+2 & MBConv1, k3x3 & 112 & 16 & 1 \\
+3 & MBConv6, k3x3 & 112->56 & 24 & 2 \\
+4 & MBConv6, k5x5 & 56->28 & 40 & 2 \\
+5 & MBConv6, k3x3 & 28->14 & 80 & 3 \\
+6 & MBConv6, k5x5 & 14 & 112 & 3 \\
+7 & MBConv6, k5x5 & 14->7 & 192 & 4 \\
+8 & MBConv6, k3x3 & 7 & 320 & 1 \\
+9 & Conv 1x1 + GAP & 7->1 & 1280 & 1 \\
+\textbf{Head} & \textbf{CBAM+ViT+Linear} & \textbf{7->1} & \textbf{7} & \textbf{1} \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Float32 Grad-CAM++ Restoration and Hook Safety}
+Let A\textasciicircum{}k in R\textasciicircum{}(u x v) denote the k-th spatial feature map read dynamically at runtime from the last convolutional stage (7x7 on EfficientNet-B0), and let y\textasciicircum{}c be the pre-softmax logit for target class c. Standard Grad-CAM \cite{b11} weights each channel by its pooled gradient as in (1):
+
+\begin{equation}
+\alpha_k^c = \frac{1}{u\,v} \sum_{i=1}^{u} \sum_{j=1}^{v} \frac{\partial y^c}{\partial A_{i,j}^k}.
+\end{equation}
+When lesions contain irregular or multi-focal pigment regions, Grad-CAM++ \cite{b12} replaces uniform spatial averaging with pixel-wise second- and third-order weights (2):
+
+\begin{equation}
+\omega_{i,j}^{kc} = \frac{\frac{\partial^2 y^c}{\partial (A_{i,j}^k)^2}}{2\frac{\partial^2 y^c}{\partial (A_{i,j}^k)^2} + \sum_{a,b} A_{a,b}^k \frac{\partial^3 y^c}{\partial (A_{i,j}^k)^3}},
+\end{equation}
+producing alpha\_k\textasciicircum{}c = sum\_\{i,j\} omega\_\{i,j\}\textasciicircum{}\{kc\} ReLU(dy\textasciicircum{}c / dA\_\{i,j\}\textasciicircum{}k) and coarse map L\textasciicircum{}c = ReLU(sum\_k alpha\_k\textasciicircum{}c A\textasciicircum{}k). Mapping L\textasciicircum{}c directly into an 8-bit JET image before resizing causes visible stairstep bands. Instead, DermaVision AI upscales the 32-bit floating-point field directly to the post-EXIF frame (W, H) via bilinear operator B\_(W,H) and rescales to [0, 1] in (3):
+
+\begin{equation}
+\tilde{L}^c = \frac{\mathcal{B}_{(W,H)}(L^c) - \min \mathcal{B}_{(W,H)}(L^c)}{\max \mathcal{B}_{(W,H)}(L^c) - \min \mathcal{B}_{(W,H)}(L^c) + \varepsilon}.
+\end{equation}
+Using L\textasciitilde{}\textasciicircum{}c in [0, 1]\textasciicircum{}(H x W), the backend builds RGBA heatmaps, extracts 50\% and 75\% contours, records normalized peak coordinates (lesion\_center\_norm), and computes the outer-10\% border-attention fraction to warn of vignette or ruler shortcuts \cite{b10} (Fig. 4). Because concurrent HTTP calls share one PyTorch model instance, every Grad-CAM/Grad-CAM++ pass acquires a process-wide threading.RLock and removes hooks inside a try/finally block, leaving zero retained hooks.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.94\columnwidth,height=1.65in,keepaspectratio]{figures/fig4_xai_comparison.png}
+\caption{Contrast between ad-hoc inference stacks (pre-EXIF RGB conversion and uint8 colormap upscaling) and DermaVision AI's EXIF-first float32 spatial restoration.}\label{fig:xai_diff}\end{figure}
+\subsection{Post-Hoc Calibration and Six-State Reliability Gate}
+Following Guo et al. \cite{b13} and Liu et al. \cite{b14}, we apply post-hoc temperature scaling and Helmholtz free-energy scoring over raw logits z in R\textasciicircum{}7 via (4):
+
+\begin{equation}
+\hat{\mathbf{p}} = \mathrm{Softmax}\!\left(\frac{\mathbf{z}}{T}\right), \qquad E(\mathbf{x}) = -T \log \sum_{c=1}^{7} \exp\!\left(\frac{z_c}{T}\right).
+\end{equation}
+All calibration and abstention thresholds were fitted strictly on the 3,674-image clean validation split (unified\_val.csv) and saved as SHA-256-bound JSON sidecars. Optimizing negative log-likelihood yielded T = 1.3249 (validation ECE 0.1143 to 0.0587). Four validation quantiles complete the gate: E\_max = -4.3288, H\_max = 1.5725, margin\_min = 0.5873, and p\_min = 0.7204. Combined with sharpness, contrast, and resolution (>= 64 px) checks, every upload resolves into PREDICTION\_AVAILABLE, LOW\_CONFIDENCE, OUT\_OF\_DISTRIBUTION, UNSUPPORTED\_IMAGE, INSUFFICIENT\_IMAGE\_QUALITY, or ANALYSIS\_FAILED.
+
+
+\section{Experimental Results and Working-Model Analysis}
+\subsection{Geometric Parity, Hook Hygiene, and Calibration}
+Before reporting diagnostic metrics, we verified that unifying preprocessing did not silently perturb baseline predictions. On the 3,741 unrotated V16 test images, switching to load\_and\_preprocess\_image left every logit and class probability unchanged (0.0 drift; zero flipped predictions). CLI and HTTP endpoints (/predict, /batch-predict, /explain) agreed within <= 10\textasciicircum{}-4 per class. Synthetic activation spikes across portrait, landscape, and square frames back-projected within sub-cell precision, EXIF tags 1-8 restored upright orientation (MAE < 5.0 levels), and concurrent tests left zero retained hooks. Applying T = 1.3249 on the V18 Hybrid test set cut expected calibration error from 0.1794 raw V16 (0.1377 single-view V18) down to 0.0734 (Fig. 5 and Table VI).
+
+\begin{table}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Verified Working-Model, Calibration, and Explainability Integrity Metrics}\label{tab:integrity_metrics}
+\begin{tabular}{@{}L{3.7cm}L{4.3cm}@{}}\toprule
+\textbf{Evaluation Metric} & \textbf{Observed Value} \\ \midrule
+Working checkpoint & Hybrid CNN-Transformer (17,407,973 params) \\
+Test accuracy / Wtd. F1 & 74.62\% / 0.7229 (1-view: 73.96\%; val: 76.24\%) \\
+Unrotated loader drift & 0.0 (0 of 3,741 V16 check changed) \\
+CLI vs. API parity & <= 1e-4 max probability difference \\
+EXIF tags 1-8 and L/RGBA & Pass (JPEG MAE < 5.0 gray levels) \\
+Saliency restoration & float32 bilinear to oriented W x H \\
+Retained hooks after call & 0 forward / 0 backward \\
+Test ECE (T = 1.3249) & 0.1794 raw V16 -> 0.0734 V18 (-59.1\%) \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\columnwidth,height=1.62in,keepaspectratio]{figures/fig5_ece_calibration.png}
+\caption{Held-out test Expected Calibration Error (N = 3,652): raw V16 baseline (0.1794), uncalibrated V18 Hybrid (0.1377), and calibrated V18 Hybrid + TTA4 (T = 1.3249, ECE = 0.0734).}\label{fig:ece_bar}\end{figure}
+\subsection{Working-Model Classification Performance}
+Evaluating the trained V18 Hybrid CNN-Transformer with four-view dihedral TTA on the 3,652-image clean held-out test set reaches 74.62\% overall accuracy (73.96\% single-view; 76.24\% validation), 54.61\% balanced accuracy, 0.5842 macro F1-score, 0.7229 weighted F1-score, and 0.9060 macro ROC-AUC (Table VII and Fig. 6). Specificity uses TN/(TN+FP). Re-running the pinned V16 baseline on this exact clean split yields 73.08\% accuracy (0.5925 macro F1; 0.7117 weighted F1).
+
+\begin{table*}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Per-Class Held-Out Test Performance of the V18 Hybrid Working Model (N = 3,652)}\label{tab:per_class}
+\begin{tabular}{@{}L{6.0cm}cccccc@{}}\toprule
+\textbf{Clinical Disease Category} & \textbf{Precision} & \textbf{Recall} & \textbf{Specificity} & \textbf{F1-Score} & \textbf{ROC-AUC} & \textbf{Support} \\ \midrule
+Actinic keratoses and intraepithelial carcinoma & 0.3441 & 0.4211 & 0.9829 & 0.3787 & 0.8079 & 76 \\
+Basal cell carcinoma & 0.8715 & 0.7490 & 0.9826 & 0.8056 & 0.9603 & 498 \\
+Benign keratosis-like lesions & 0.6409 & 0.4835 & 0.9671 & 0.5512 & 0.9065 & 395 \\
+Dermatofibroma & 0.6471 & 0.2973 & 0.9983 & 0.4074 & 0.9155 & 37 \\
+Melanoma & 0.6916 & 0.3417 & 0.9654 & 0.4574 & 0.8605 & 676 \\
+Melanocytic nevus & 0.7606 & 0.9658 & 0.6589 & 0.8510 & 0.9277 & 1,931 \\
+Vascular lesions & 0.7333 & 0.5641 & 0.9978 & 0.6377 & 0.9636 & 39 \\
+\textbf{Macro Average (Weighted F1: 0.7229)} & \textbf{0.6699} & \textbf{0.5461} & \textbf{0.9362} & \textbf{0.5842} & \textbf{0.9060} & \textbf{3,652} \\
+\bottomrule\end{tabular}\end{table*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.90\textwidth,height=2.25in,keepaspectratio]{figures/fig6_confusion_matrix.png}
+\caption{Held-out 7x7 confusion matrix of the V18 Hybrid working model (N = 3,652) labeled with full clinical categories. Diagonal shading reflects per-class recall; melanoma true positives rise from 209 (V16) to 231 of 676.}\label{fig:conf_matrix}\end{figure*}
+Results vary sharply by class frequency. Melanocytic nevus (0.8510 F1), basal cell carcinoma (0.8056 F1, up from 0.7643), and vascular lesions (0.9636 ROC-AUC) separate well. Compared with the reproduced V16 baseline, true-positive melanomas rose from 209 to 231 of 676 (34.17\% recall, 0.4574 F1), and melanoma-to-benign-keratosis confusion dropped from 89 to 51. Still, 367 melanomas land in melanocytic nevus, so standalone auto-triage remains unsafe without confidence gating.
+
+\subsection{Comparison with Three Existing Published Models}
+Table VIII lists the updated DermaVision AI V18 working model next to Esteva et al. \cite{b1}, Gessert et al. \cite{b5}, and Nigar et al. \cite{b6} using only common fields: architecture, dataset, and reported accuracy. Because split hygiene, class counts, and data sources differ across studies \cite{b9}, these rows serve as context rather than a strict leaderboard. On a deduplicated lesion-grouped split, our single 17.41M-parameter hybrid network reaches 74.62\% test accuracy (76.24\% validation accuracy) while returning aligned Grad-CAM++ maps.
+
+\begin{table*}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Comparison of Existing Published Models and the DermaVision AI Working Model}\label{tab:model_comparison}
+\begin{tabular}{@{}L{2.9cm}L{4.5cm}L{4.4cm}L{4.9cm}@{}}\toprule
+\textbf{Study / Model} & \textbf{Model Architecture and Explainability} & \textbf{Dataset and Classes} & \textbf{Reported Accuracy} \\ \midrule
+Esteva et al. \cite{b1} (2017) & Inception-v3 Convolutional Neural Network & Clinical and dermoscopic skin images (129,450 images; 3-class and 9-class) & 72.1\% (3-class accuracy); 55.4\% (9-class accuracy) \\
+Gessert et al. \cite{b5} (2020) & Multi-resolution EfficientNet ensemble & ISIC 2019 (8 classes plus unknown) & 74.2\% (5-fold balanced accuracy); 63.6\% (test balanced accuracy) \\
+Nigar et al. \cite{b6} (2022) & ResNet-18 with LIME explainability & ISIC 2019 (8 classes) & 94.47\% overall accuracy \\
+\textbf{DermaVision AI (Working Model, Ours)} & \textbf{Attention-Enhanced Hybrid CNN-Transformer (EfficientNet-B0, CBAM, and Vision Transformer) with Grad-CAM++} & \textbf{HAM10000 and ISIC 2019 (7 classes; 24,316 clean images; 3,652 test images)} & \textbf{74.62\% overall test accuracy (76.24\% validation accuracy)} \\
+\bottomrule\end{tabular}\end{table*}
+\subsection{Implemented Upgrades: V16 Baseline vs. Updated V18 Working Model}
+Table IX summarizes changes from the pinned V16 baseline to the trained V18 Hybrid working model on the clean 3,652-image split. Overall accuracy rose from 73.08\% to 74.62\%, weighted F1 from 0.7117 to 0.7229, and melanoma recall from 30.92\% to 34.17\%. Tempered weights (gamma = 0.18) traded unweighted macro F1 (0.5925 to 0.5842) on the two smallest benign classes for gains across all three malignant or precancerous classes. Enabling the validation-fitted six-state gate deferred 983 uncertain cases (26.92\%) and raised accuracy on the remaining 2,669 accepted predictions to 84.15\%. The gate also rejected 14/14 (100\%) non-skin controls and deferred 15/30 (50.0\%) quarantined squamous cell carcinoma lesions.
+
+\begin{table}[t]\centering\scriptsize\renewcommand{\arraystretch}{1.03}
+\caption{Measured Changes Between the V16 Baseline and Updated V18 Working Model}\label{tab:v16_vs_v17}
+\begin{tabular}{@{}L{2.6cm}L{2.4cm}L{2.8cm}@{}}\toprule
+\textbf{Evaluation Aspect} & \textbf{V16 Baseline} & \textbf{Updated V18 Model} \\ \midrule
+Test accuracy (clean 3,652) & 73.08\% (V16) & 74.62\% (TTA4) \\
+Accepted-case accuracy & Not available & 84.15\% (2,669 kept) \\
+Coverage / deferral & 100\% / 0\% & 73.08\% / 26.92\% \\
+Test calibration error & 0.1794 (raw) & 0.0734 (-59.1\%) \\
+Melanoma recall / F1 & 30.92\% / 0.4214 & 34.17\% / 0.4574 \\
+Non-skin rejected & No gate & 14 / 14 (100\%) \\
+Squamous cell deferred & No gate & 15 / 30 (50.0\%) \\
+EXIF and CLI/API & Separate code & Unified (<= 1e-4) \\
+Saliency upscaling & 8-bit then resize & float32 to W x H \\
+Thread lock and hooks & Unguarded & RLock (0 retained) \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Qualitative Outputs of the Working Model}
+Fig. 7 displays live V18 Hybrid outputs across seven correctly classified HAM10000 test records (one per clinical class) plus one melanoma failure case (ISIC\_0027190). Each card pairs the raw image with its trained CBAM spatial mask and float32 Grad-CAM++ overlay. CBAM suppresses border skin on ISIC\_0028155 (basal cell carcinoma, 77.8\%), ISIC\_0031177 (melanoma, 78.0\%), and ISIC\_0031759 (vascular lesions, 91.2\%). On the red-bordered error case (ISIC\_0027190), saliency lands on the lesion core while the model still assigns 78.2\% to melanocytic nevus (11.7\% melanoma). Centered heatmaps confirm where features fired, not that the predicted class is correct.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.95\textwidth,height=3.35in,keepaspectratio]{figures/fig7_model_outputs.png}
+\caption{Live V18 Hybrid outputs on held-out HAM10000 test images: original image (left), trained CBAM spatial attention (middle), and float32 Grad-CAM++ overlay (right) with top-two probabilities. Red-bordered ISIC\_0027190 shows melanoma predicted as melanocytic nevus despite lesion-centered saliency.}\label{fig:real_outputs}\end{figure*}
+
+\section{Limitations, Reproducibility, and Conclusion}
+\subsection{Safety Classification and Known Limitations}
+This project is strictly for education and research, not clinical diagnosis or medical-device use. Standalone melanoma recall (34.17\%) sits well below any screening requirement. A 2,048 MiB GPU restricted hybrid training to a frozen EfficientNet-B0 stem, leaving full end-to-end transformer fine-tuning untested. Public HAM10000 and ISIC 2019 tables omit patient IDs (2,073 rows use synthetic singleton IDs), and local smartphone testing on PAD-UFES-20 \cite{b15} was unavailable. Repository code uses an MIT license, whereas dataset-derived weights follow CC BY-NC 4.0 rules.
+
+\subsection{Reproducibility and Artifact Provenance}
+Every table entry, confusion count, calibration scalar, and Grad-CAM++ panel traces directly to deterministic PyTorch evaluations (seed 42) on the pinned V16 baseline (88273cdd323d4830...) and trained V18 Hybrid checkpoint (597acaa5dca5d6fd...). Calibration and gate thresholds live in standalone JSON sidecars for inspection and replication.
+
+\subsection{Conclusion and Next Steps}
+DermaVision AI integrates a trained 17,407,973-parameter Attention-Enhanced Hybrid CNN-Transformer (EfficientNet-B0, CBAM, and eight-head Vision Transformer bridge) with governed deduplicated manifests, EXIF-first preprocessing, thread-safe float32 Grad-CAM++, temperature scaling (T = 1.3249), and a six-state reliability gate. On 3,652 held-out test images, four-view dihedral TTA lifts overall accuracy from 73.08\% to 74.62\% (76.24\% validation), melanoma recall from 30.92\% to 34.17\%, and accepted accuracy to 84.15\% at 73.08\% coverage while rejecting all 14 non-skin controls. Next steps are full end-to-end transformer fine-tuning on higher-VRAM GPUs, smartphone testing on PAD-UFES-20 \cite{b15}, and patient-level external validation.
+
+
+\balance
+\begin{thebibliography}{17}
+\bibitem{b1}
+A. Esteva, B. Kuprel, R. A. Novoa, J. Ko, S. M. Swetter, H. M. Blau, and S. Thrun, "Dermatologist-level classification of skin cancer with deep neural networks," Nature, vol. 542, no. 7639, pp. 115-118, Feb. 2017, doi: 10.1038/nature21056.
+
+\bibitem{b2}
+P. Tschandl, C. Rosendahl, and H. Kittler, "The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions," Scientific Data, vol. 5, Art. no. 180161, Aug. 2018, doi: 10.1038/sdata.2018.161.
+
+\bibitem{b3}
+C. Hernandez-Perez, M. Combalia, S. Podlipnik, N. C. F. Codella, V. Rotemberg, A. C. Halpern, O. Reiter, C. Carrera, A. Barreiro, B. Helba, S. Puig, V. Vilaplana, and J. Malvehy, "BCN20000: Dermoscopic lesions in the wild," Scientific Data, vol. 11, no. 1, Art. no. 641, Jun. 2024, doi: 10.1038/s41597-024-03387-w.
+
+\bibitem{b4}
+M. Tan and Q. V. Le, "EfficientNet: Rethinking model scaling for convolutional neural networks," in Proc. 36th Int. Conf. Machine Learning (ICML), PMLR, vol. 97, pp. 6105-6114, Jun. 2019.
+
+\bibitem{b5}
+N. Gessert, M. Nielsen, M. Shaikh, R. Werner, and A. Schlaefer, "Skin lesion classification using ensembles of multi-resolution EfficientNets with meta data," MethodsX, vol. 7, Art. no. 100864, 2020, doi: 10.1016/j.mex.2020.100864.
+
+\bibitem{b6}
+N. Nigar, M. Umar, M. K. Shahzad, S. Islam, and D. Abalo, "A deep learning approach based on explainable artificial intelligence for skin lesion classification," IEEE Access, vol. 10, pp. 113715-113725, 2022, doi: 10.1109/ACCESS.2022.3217217.
+
+\bibitem{b7}
+S. Woo, J. Park, J.-Y. Lee, and I. S. Kweon, "CBAM: Convolutional block attention module," in Proc. Eur. Conf. Computer Vision (ECCV), pp. 3-19, Sep. 2018, doi: 10.1007/978-3-030-01234-2\_1.
+
+\bibitem{b8}
+A. Dosovitskiy, L. Beyer, A. Kolesnikov, D. Weissenborn, X. Zhai, T. Unterthiner, M. Dehghani, M. Minderer, G. Heigold, S. Gelly, J. Uszkoreit, and N. Houlsby, "An image is worth 16x16 words: Transformers for image recognition at scale," in Proc. Int. Conf. Learning Representations (ICLR), May 2021, arXiv:2010.11929.
+
+\bibitem{b9}
+B. Cassidy, C. Kendrick, A. Brodzicki, J. Jaworek-Korjakowska, and M. H. Yap, "Analysis of the ISIC image datasets: Usage, benchmarks and recommendations," Medical Image Analysis, vol. 75, Art. no. 102305, Jan. 2022, doi: 10.1016/j.media.2021.102305.
+
+\bibitem{b10}
+J. K. Winkler, C. Fink, F. Toberer, A. Enk, T. Deinlein, R. Hofmann-Wellenhof, L. Thomas, A. Lallas, A. Blum, W. Stolz, and H. A. Haenssle, "Association between surgical skin markings in dermoscopic images and diagnostic performance of a deep learning convolutional neural network for melanoma recognition," JAMA Dermatology, vol. 155, no. 10, pp. 1135-1141, Oct. 2019, doi: 10.1001/jamadermatol.2019.1735.
+
+\bibitem{b11}
+R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and D. Batra, "Grad-CAM: Visual explanations from deep networks via gradient-based localization," in Proc. IEEE Int. Conf. Computer Vision (ICCV), pp. 618-626, Oct. 2017, doi: 10.1109/ICCV.2017.74.
+
+\bibitem{b12}
+A. Chattopadhay, A. Sarkar, P. Howlader, and V. N. Balasubramanian, "Grad-CAM++: Generalized gradient-based visual explanations for deep convolutional networks," in Proc. IEEE Winter Conf. Applications of Computer Vision (WACV), pp. 839-847, Mar. 2018, doi: 10.1109/WACV.2018.00097.
+
+\bibitem{b13}
+C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, "On calibration of modern neural networks," in Proc. 34th Int. Conf. Machine Learning (ICML), PMLR, vol. 70, pp. 1321-1330, Aug. 2017.
+
+\bibitem{b14}
+W. Liu, X. Wang, J. D. Owens, and Y. Li, "Energy-based out-of-distribution detection," in Advances in Neural Information Processing Systems (NeurIPS), vol. 33, Dec. 2020, arXiv:2010.03759.
+
+\bibitem{b15}
+A. G. C. Pacheco, G. R. Lima, A. S. Salomao, B. Krohling, I. P. Biral, G. G. de Angelo, et al., "PAD-UFES-20: A skin lesion dataset composed of patient data and clinical images collected from smartphones," Data in Brief, vol. 32, Art. no. 106221, Oct. 2020, doi: 10.1016/j.dib.2020.106221.
+
+\bibitem{b16}
+V. U. Rani and R. Santhiya, "Optimized Vision Transformer with Adaptive Attention for High-Precision Skin Cancer Classification," in Proc. Int. Conf. Advanced Computing Technologies (ICoACT), 2025, doi: 10.1109/ICoACT63339.2025.11004694.
+
+\bibitem{b17}
+T. Jaya, K. Pavithra, and K. Aishwarya, "Explainable Deep Learning Multi-Class Skin Cancer Detection using Hybrid CNN and Enhanced Grad-CAM Visualization," in Proc. 4th Int. Conf. Intelligent Computing, Information and Control Systems (ICOIICS), pp. 1785-1789, 2025, doi: 10.1109/ICOIICS67115.2025.11390292.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,30 @@
+TEAM NO: 189
+REGISTER NO: 212224220018, 212224040258, 212224240064
+TEAM MEMBER NAME: DANIYEL ANTONY RAJ S D, RAGUL K, JEYAARIKARAN P
+PROJECT TITLE: Enhanced Skin Lesion Classification Using Attention-Enhanced Hybrid CNN-Transformer for Robust Skin Cancer Detection
+MENTOR(GUIDE) NAME: MS. YASHINI P, DR. RESMI R NAIR
+CONFERENCE/JOURNAL PUBLICATION STATUS(SELECT WHICHEVER APPLICABLE): ARTICLE PREPARED NOT YET SUBMITTED
+ARTICLE TITLE1: Enhanced Skin Lesion Classification Using Attention-Enhanced Hybrid CNN-Transformer for Robust Skin Cancer Detection
+AUTHORS: Yashini P, Resmi R Nair, Daniyel Antony Raj S D, Ragul K, Jeyaarikaran P
+CONFERENCE/JOURNAL NAME: 2027 IEEE International Conference on AI Engineering and Innovations (AIEI 2027)
+CONFERENCE/JOURNAL URL: https://www.aiengineering-conference.org
+VENUE: Bengaluru, Karnataka, India
+CONFERENCE DATE: 21-23 January 2027
+DOI URL: Not yet assigned
+SNIP FACTOR: N/A
+PUBLISHED DOCUMENT ATTACHED:N
+Google drive link of your folder in your Register Number: [FILL IN: Provided Workshop Drive Folder Link]
+Google drive link of your Document: [FILL IN: Uploaded IEEE Word (.docx) / Overleaf PDF Link]
+-----------------------------------------------------------------------
+ARTICLE TITLE2: N/A
+AUTHORS: N/A
+CONFERENCE/JOURNAL NAME: N/A
+CONFERENCE/JOURNAL URL: N/A
+VENUE: N/A
+CONFERENCE DATE: N/A
+DOI URL: N/A
+SNIP FACTOR: N/A
+PUBLISHED DOCUMENT ATTACHED:N
+CONFERENCE PRESENTATION OVER:N
+Google drive link of your folder in your Register Number: N/A
+Google drive link of your Document: N/A
